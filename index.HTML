@@ -1,0 +1,425 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Questionnaire – Marché vs Hors Marché</title>
+  <style>
+    :root{
+      --bg:#f6f7fb; --card:#fff; --text:#0f172a; --muted:#64748b;
+      --line:#e2e8f0; --brand:#0f172a; --brand2:#111827; --ok:#16a34a;
+      --warn:#f59e0b;
+      --radius:18px;
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0; font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial;
+      background:var(--bg); color:var(--text);
+    }
+    .wrap{max-width:980px; margin:0 auto; padding:28px 16px 50px}
+    .top{
+      display:flex; gap:16px; justify-content:space-between; align-items:flex-start; flex-wrap:wrap;
+      margin-bottom:14px;
+    }
+    h1{margin:0; font-size:22px; letter-spacing:-0.02em}
+    .sub{margin-top:6px; color:var(--muted); font-size:13px; max-width:720px}
+    .pillrow{display:flex; gap:8px; flex-wrap:wrap; margin-top:10px}
+    .pill{
+      display:inline-flex; align-items:center; gap:8px;
+      border:1px solid var(--line); background:#fff; padding:6px 10px; border-radius:999px;
+      font-size:12px; color:var(--muted);
+    }
+    .btn{
+      border:1px solid var(--line);
+      background:#fff; color:var(--text);
+      border-radius:14px; padding:10px 12px; font-weight:600; font-size:13px;
+      cursor:pointer;
+      display:inline-flex; align-items:center; gap:8px;
+    }
+    .btn:hover{border-color:#cbd5e1}
+    .btn.primary{
+      background:var(--brand); color:#fff; border-color:var(--brand);
+    }
+    .btn.primary:hover{background:var(--brand2)}
+    .btn:disabled{
+      opacity:.55; cursor:not-allowed;
+    }
+    .bar{
+      width:100%; height:9px; background:#e8edf5; border-radius:999px; overflow:hidden;
+      border:1px solid #e6ebf3;
+    }
+    .bar > div{height:100%; background:var(--brand); width:0%}
+    .meta{
+      display:flex; justify-content:space-between; margin-top:8px; font-size:12px; color:var(--muted);
+      gap:12px; flex-wrap:wrap;
+    }
+    .card{
+      background:var(--card);
+      border:1px solid var(--line);
+      border-radius:var(--radius);
+      padding:18px;
+      box-shadow:0 1px 0 rgba(15,23,42,.03);
+    }
+    .sectionTag{
+      display:inline-flex; align-items:center; gap:8px;
+      font-size:12px; color:var(--muted);
+      text-transform:uppercase; letter-spacing:.08em;
+    }
+    .qtitle{margin:10px 0 0; font-size:17px; line-height:1.25}
+    .qdesc{margin:8px 0 0; color:var(--muted); font-size:13px}
+    .optgrid{display:grid; gap:10px; margin-top:14px}
+    .opt{
+      width:100%; text-align:left;
+      border:1px solid var(--line); border-radius:14px;
+      padding:12px 12px;
+      background:#fff;
+      cursor:pointer;
+      display:flex; gap:10px; align-items:flex-start;
+      transition:.15s;
+    }
+    .opt:hover{border-color:#cbd5e1}
+    .opt.on{border-color:var(--brand); background:#f8fafc}
+    .mark{
+      width:20px; height:20px; margin-top:1px;
+      border:1px solid #cbd5e1; border-radius:999px;
+      display:flex; align-items:center; justify-content:center;
+      font-size:13px;
+      color:#fff;
+      background:#fff;
+      flex:0 0 auto;
+    }
+    .opt.on .mark{background:var(--brand); border-color:var(--brand)}
+    .mark.square{border-radius:6px}
+    textarea{
+      width:100%; margin-top:14px;
+      border:1px solid var(--line); border-radius:14px;
+      padding:12px 12px; font-size:13px; outline:none; min-height:110px;
+    }
+    textarea:focus{border-color:#cbd5e1}
+    .actions{
+      display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap;
+      margin-top:18px;
+    }
+    .tip{
+      margin-top:14px;
+      border-radius:var(--radius);
+      border:1px solid var(--line);
+      background:#fff;
+      padding:14px 16px;
+      color:var(--muted);
+      font-size:13px;
+    }
+    .tip strong{color:var(--text)}
+    .foot{margin-top:18px; text-align:center; color:var(--muted); font-size:12px}
+    .badge{
+      display:inline-flex; align-items:center;
+      padding:2px 8px; border-radius:999px; font-size:12px; font-weight:700;
+      border:1px solid var(--line); background:#fff;
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="top">
+      <div>
+        <h1>Questionnaire – Décisions Marché / Hors Marché</h1>
+        <div class="sub">
+          Objectif : poser des questions pertinentes aux différentes Directions pour comprendre
+          les décisions Marché vs Hors Marché à partir des analyses (postes > 8 000€ sans marché, Tiers, etc.).
+        </div>
+        <div class="pillrow" id="pills"></div>
+      </div>
+      <div style="display:flex; gap:10px; align-items:center; flex-wrap:wrap;">
+      <button class="btn" id="btnExportTop">⬇️ Export JSON</button>
+<button class="btn" id="btnPrint">🖨️ Reponse en PDF</button>
+        <span class="badge" id="version">v1.0</span>
+      </div>
+    </div>
+
+    <div class="bar"><div id="barfill"></div></div>
+    <div class="meta">
+      <div id="metaLeft"></div>
+      <div id="metaRight"></div>
+    </div>
+
+    <div style="height:12px"></div>
+
+    <div class="card" id="card"></div>
+
+    <div class="tip">
+      <strong>Conseil d’utilisation :</strong> utilise ce questionnaire pendant une réunion.
+      À la fin, clique sur <strong>Terminer & exporter</strong> pour générer un fichier JSON (preuve de traçabilité).
+    </div>
+
+    <div class="foot">Design pro • Simple • Exportable • Prêt à l’usage</div>
+  </div>
+
+<script>
+  // Questionnaire : basé sur tes livrables (PDF points de vigilance + Excel postes/clients mixtes)
+  const SECTIONS = [
+    {
+      title: "1) Contexte & gouvernance",
+      desc: "Comprendre qui décide, selon quelles règles, et comment la décision est tracée.",
+      questions: [
+        { id:"ctx1", type:"single",
+          label:"Qui est l’arbitre final quand une dépense doit être faite rapidement en marché ou en hors marché) ?",
+          options:["Achats","Direction financière","Direction métier","Comité","Autre"] },
+        { id:"ctx2", type:"multi",
+          label:"Quelles règles/procédures guident la décision ?",
+          options:["Procédure achats officielle","Seuils de délégation","Guide hors marché","Règles d’urgence","Autre"] },
+        { id:"ctx3", type:"text",
+          label:"Où la justification est-elle formalisée aujourd’hui (outil, mail, note, ticket) ?",
+          placeholder:"Ex : ERP, email, note interne, ticket, etc." }
+      ]
+    },
+    {
+      title:"2) Définition du hors marché",
+      desc:"Aligner les définitions : quand dit-on qu’une dépense est hors marché et quand est-ce acceptable ?",
+      questions:[
+        { id:"def1", type:"single",
+          label:"Porquoi certaines dépenses sont faites 'hors marché' alors que souvent il y a déjà des marchés ?",
+          options:["L'absence d'information","Ou peut être qu'il y a le fait qu'on ne sait pas qu'un marché existait déja","À préciser"] },
+        { id:"def2", type:"multi",
+          label:"Quelles situations rendent le hors marché justifiable ?",
+          options:["Urgence opérationnelle","Absence de marché existant","Marché inadapté (périmètre/technique)","Besoin unique/non récurrent","Montant sous seuil","Marché en renouvellement (transition)","Autre"] },
+        { id:"def3", type:"text",
+          label:"Quels éléments minimaux doivent figurer dans la justification pour être acceptable ?",
+          placeholder:"Ex : motif, urgence, validation, preuves, comparaison de prix, dates, etc." }
+      ]
+    },
+    {
+      title:"3) Anomalies vues dans les exports",
+      desc:"Questions ciblées sur : postes > 8 000€ sans marché, postes mixtes, clients mixtes.",
+      questions:[
+        { id:"ano1", type:"single",
+          label:"Pour les postes > 8 000€ sans marché (PDF), quelle est la justification la plus fréquente ?",
+          options:["Urgence","Pas de marché","Marché non adapté","Erreur/codification","Décision managériale","Autre"] },
+        { id:"ano2", type:"multi",
+          label:"Pour les postes 'mixtes' (parfois marché / parfois hors marché), quelles causes sont plausibles ?",
+          options:["Exceptions d’urgence","Périmètre marché incomplet","Pas d'information sur le fait qu'il existe un marché","Fournisseur hors marché","Fractionnement","Erreur de saisie (Marché vide)","Autre"] },
+        { id:"ano3", type:"text",
+          label:"Pouvez-vous donner un exemple concret (poste ou client) et expliquer pourquoi certaines lignes sont en marché et d’autres hors marché ?",
+          placeholder:"Ex : poste X, marché Y, exception Z, etc." },
+      ]
+    },
+    {
+      title:"4) Processus & contrôles",
+      desc:"Comprendre le parcours d’achat, la traçabilité, et les contrôles avant/après.",
+      questions:[
+        { id:"pro1", type:"multi",
+          label:"Quelles pièces sont exigées pour une dépense hors marché ?",
+          options:["Devis","Comparatif de prix","Validation hiérarchique","Note d’urgence","Justificatif absence marché","Autre"] },
+        { id:"pro2", type:"text",
+          label:"Quel contrôle vous semble le plus efficace pour réduire le hors marché non justifié ?",
+          placeholder:"Ex : blocage ERP, validation obligatoire, reporting mensuel, etc." }
+      ]
+    },
+    {
+      title:"5) Stratégie d’achats & plan d’action",
+      desc:"Transformer l’analyse en décisions : contractualiser les besoins récurrents, clarifier le périmètre.",
+      questions:[
+        { id:"str1", type:"single",
+          label:"Quand un poste est récurrent hors marché sur 2 années, l’orientation cible devrait être :",
+          options:["Créer/étendre un marché","Accord-cadre","Tolérer (justification)","Décision au cas par cas"] },
+        { id:"str2", type:"text",
+          label:"Quelles familles d’achat doivent être priorisées pour une mise en marché ?",
+          placeholder:"Liste les familles/priorités." },
+        { id:"str3", type:"multi",
+          label:"Quels indicateurs voulez-vous suivre chaque mois ?",
+          options:["% hors marché","Top postes > 8 000€ hors marché","Top clients hors marché","Postes mixtes","Top services","Délai de traitement achats","Autre"] }
+      ]
+    }
+  ];
+
+  // Flatten questions
+  const flat = [];
+  SECTIONS.forEach((s) => s.questions.forEach((q) => flat.push({...q, sectionTitle:s.title, sectionDesc:s.desc})));
+
+  const answers = {};
+  flat.forEach(q => answers[q.id] = (q.type === "multi" ? [] : ""));
+
+  let step = 0;
+
+  const pills = document.getElementById("pills");
+  const barfill = document.getElementById("barfill");
+  const metaLeft = document.getElementById("metaLeft");
+  const metaRight = document.getElementById("metaRight");
+  const card = document.getElementById("card");
+  const btnExportTop = document.getElementById("btnExportTop");
+
+  function progress(){
+    return Math.round(((step+1)/flat.length)*100);
+  }
+
+  function payload(){
+    const grouped = {};
+    flat.forEach(q => {
+      grouped[q.sectionTitle] = grouped[q.sectionTitle] || [];
+      grouped[q.sectionTitle].push({
+        id: q.id,
+        question: q.label,
+        type: q.type,
+        answer: answers[q.id]
+      });
+    });
+    return {
+      meta: { title:"Questionnaire – Marché vs Hors Marché", createdAt: new Date().toISOString(), version:"1.0" },
+      responses: grouped
+    };
+  }
+
+  function downloadJSON(){
+    const data = payload();
+    const blob = new Blob([JSON.stringify(data,null,2)], {type:"application/json"});
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = "reponses_marche_hors_marche.json";
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    URL.revokeObjectURL(url);
+  }
+
+  btnExportTop.addEventListener("click", downloadJSON);
+  document.getElementById("btnPrint").addEventListener("click", () => {
+  // Affiche un récap lisible puis lance l'impression
+  const data = payload();
+  const w = window.open("", "_blank");
+  w.document.write("<html><head><title>Réponses Questionnaire</title><style>body{font-family:Arial;padding:20px} h2{margin-top:22px} .q{margin:10px 0} .a{color:#111} .muted{color:#666}</style></head><body>");
+  w.document.write("<h1>Réponses – Marché vs Hors Marché</h1>");
+  w.document.write(`<div class='muted'>Date : ${new Date().toLocaleString()}</div>`);
+  for (const section of Object.keys(data.responses)) {
+    w.document.write(`<h2>${section}</h2>`);
+    for (const item of data.responses[section]) {
+      const ans = Array.isArray(item.answer) ? item.answer.join(", ") : item.answer;
+      w.document.write(`<div class='q'><b>Q :</b> ${item.question}<br/><span class='a'><b>R :</b> ${ans || "-"}</span></div>`);
+    }
+  }
+  w.document.write("</body></html>");
+  w.document.close();
+  w.focus();
+  w.print();
+});
+
+  function render(){
+    // Pills
+    pills.innerHTML = "";
+    const p1 = document.createElement("span"); p1.className="pill"; p1.textContent = flat.length + " questions";
+    const p2 = document.createElement("span"); p2.className="pill"; p2.textContent = flat[step].sectionTitle;
+    const p3 = document.createElement("span"); p3.className="pill"; p3.textContent = "Progression: " + progress() + "%";
+    pills.appendChild(p1); pills.appendChild(p2); pills.appendChild(p3);
+
+    // Progress bar
+    barfill.style.width = progress() + "%";
+
+    // Meta
+    metaLeft.textContent = `Question ${step+1} / ${flat.length}`;
+    metaRight.textContent = `Section: ${flat[step].sectionTitle}`;
+
+    const q = flat[step];
+    const isLast = (step === flat.length - 1);
+
+    card.innerHTML = `
+      <div class="sectionTag">${q.sectionDesc}</div>
+      <div class="qtitle">${q.label}</div>
+      <div id="body"></div>
+      <div class="actions">
+        <div style="display:flex; gap:10px; flex-wrap:wrap">
+          <button class="btn" id="prev" ${step===0 ? "disabled":""}>⬅️ Précédent</button>
+          <button class="btn" id="export">⬇️ Export JSON</button>
+        </div>
+        <button class="btn primary" id="next" disabled>${isLast ? "Terminer & exporter" : "Suivant ➜"}</button>
+      </div>
+    `;
+
+    const body = document.getElementById("body");
+
+    // Render question input
+    if(q.type === "text"){
+      body.innerHTML = `<textarea id="txt" placeholder="${q.placeholder||""}"></textarea>`;
+      const txt = document.getElementById("txt");
+      txt.value = answers[q.id] || "";
+      txt.addEventListener("input", () => {
+        answers[q.id] = txt.value;
+        validate();
+      });
+    }
+
+    if(q.type === "single"){
+      const v = answers[q.id];
+      const grid = document.createElement("div");
+      grid.className = "optgrid";
+      q.options.forEach(opt => {
+        const btn = document.createElement("div");
+        btn.className = "opt" + (v===opt ? " on":"");
+        btn.innerHTML = `<div class="mark">✓</div><div>${opt}</div>`;
+        btn.addEventListener("click", () => {
+          answers[q.id] = opt;
+          render();
+        });
+        grid.appendChild(btn);
+      });
+      body.appendChild(grid);
+    }
+
+    if(q.type === "multi"){
+      const v = answers[q.id] || [];
+      const grid = document.createElement("div");
+      grid.className = "optgrid";
+      q.options.forEach(opt => {
+        const on = v.includes(opt);
+        const btn = document.createElement("div");
+        btn.className = "opt" + (on ? " on":"");
+        btn.innerHTML = `<div class="mark square">✓</div><div>${opt}</div>`;
+        btn.addEventListener("click", () => {
+          const set = new Set(answers[q.id] || []);
+          if(set.has(opt)) set.delete(opt); else set.add(opt);
+          answers[q.id] = Array.from(set);
+          render();
+        });
+        grid.appendChild(btn);
+      });
+      const hint = document.createElement("div");
+      hint.className = "qdesc";
+      hint.textContent = "Astuce : choisis au moins une option pour continuer.";
+      body.appendChild(grid);
+      body.appendChild(hint);
+    }
+
+    // Buttons
+    document.getElementById("prev").addEventListener("click", () => { if(step>0){ step--; render(); }});
+    document.getElementById("export").addEventListener("click", downloadJSON);
+
+    document.getElementById("next").addEventListener("click", () => {
+      if(isLast){
+  downloadJSON();
+  showThanks(); // <-- écran Merci + confettis
+  return;
+  
+      }
+      step++;
+      
+      render();
+    });
+
+    validate();
+  }
+
+  function validate(){
+    const q = flat[step];
+    const next = document.getElementById("next");
+    const v = answers[q.id];
+
+    let ok = false;
+    if(q.type === "text") ok = (typeof v === "string" && v.trim().length > 0);
+    if(q.type === "single") ok = (typeof v === "string" && v.trim().length > 0);
+    if(q.type === "multi") ok = (Array.isArray(v) && v.length > 0);
+
+    next.disabled = !ok;
+  }
+
+  render();
+</script>
+</body>
+</html>
